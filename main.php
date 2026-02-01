@@ -21,6 +21,8 @@ $todayDate = date("Y-m-d");
 $userTodaySavesQuery = "SELECT COUNT(*) FROM calls WHERE calls.userid = " . (int)$currentUser['userid'] . " AND calls.updated_at::date = '$todayDate'";
 $userTodaySavesResult = pg_query($conn, $userTodaySavesQuery);
 $userTodaySavesInitial = $userTodaySavesResult ? (int)pg_fetch_array($userTodaySavesResult)[0] : 0;
+
+$mode = isset($_GET['mode']) ? $_GET['mode'] : 'dates';
 ?>
 <!DOCTYPE html>
 <html>
@@ -419,6 +421,16 @@ $userTodaySavesInitial = $userTodaySavesResult ? (int)pg_fetch_array($userTodayS
 				universal: $("#universal-search").val()
 			});
 		});
+		$('body').on('change', '#sort-mode-select', function() {
+			let mode = $(this).val();
+			let state = getControlState();
+			loadData({
+				page: 1,
+				mode: mode,
+				sitePage: 1,
+				authorId: getUrlState().authorId
+			});
+		});
 
 		$('body').on('click', '#find-universal-button', function() {
 			let val = $('#universal-search').val();
@@ -523,23 +535,44 @@ $userTodaySavesInitial = $userTodaySavesResult ? (int)pg_fetch_array($userTodayS
 			}
 		});
 
-		$('.status-item').on('click', function() {
-			let status = $(this).data('status');
-			let currentVal = $('#comment').val().trim();
+		$('.status-tag').on('click', function() {
+			$(this).toggleClass('selected');
+		});
+
+		$('#status-show-more').on('click', function() {
+			const secondary = $('#status-tags-secondary');
+			const modal = $('#status-modal-inner');
+			const btn = $(this);
 			
-			if (currentVal) {
-				if (!currentVal.includes(status)) {
-					$('#comment').val(currentVal + ' ' + status + ' ');
-				}
+			if (secondary.is(':visible')) {
+				secondary.slideUp(200);
+				modal.removeClass('expanded');
+				btn.find('span:first').text('Показать больше');
+				btn.find('.status-show-more-icon').text('▼');
 			} else {
-				$('#comment').val(status + ' ');
+				secondary.slideDown(200);
+				modal.addClass('expanded');
+				btn.find('span:first').text('Показать меньше');
+				btn.find('.status-show-more-icon').text('▲');
 			}
-			statusPrefix = $('#comment').val();
-			$('#comment-actions').css('display', 'flex');
-			$('#comment').focus();
 		});
 
 		$('#status-done').on('click', function() {
+			let selectedStatuses = [];
+			$('.status-tag.selected').each(function() {
+				selectedStatuses.push($(this).data('status'));
+			});
+			
+			if (selectedStatuses.length > 0) {
+				let currentVal = $('#comment').val().trim();
+				let newVal = selectedStatuses.join(' ') + (currentVal ? ' ' + currentVal : '');
+				$('#comment').val(newVal + ' ');
+				statusPrefix = $('#comment').val();
+				$('#comment-actions').css('display', 'flex');
+			}
+			
+			// Clear selections
+			$('.status-tag').removeClass('selected');
 			$('#status-modal').removeClass('active');
 			$('#comment').focus();
 		});
@@ -580,6 +613,10 @@ $userTodaySavesInitial = $userTodaySavesResult ? (int)pg_fetch_array($userTodayS
 			saveCommentWithFire($(this));
 		});
 
+		$('#status-button-trigger').on('click', function() {
+			$('#status-modal').addClass('active');
+		});
+
 		function saveCommentWithFire($trigger) {
 			// Validation
 			let phone = $('#phone').val().trim();
@@ -609,35 +646,46 @@ $userTodaySavesInitial = $userTodaySavesResult ? (int)pg_fetch_array($userTodayS
 
 		function showFireAnimation(startX, startY) {
 			const overlay = $('#fire-overlay');
-			const particles = [
-				{ size: 40, delay: 0 },
-				{ size: 80, delay: 0.1 },
-				{ size: 40, delay: 0.2 },
-				{ size: 80, delay: 0.3 },
-				{ size: 80, delay: 0.4 }
-			];
 			
-			particles.forEach(cfg => {
+			// Generate 8-15 particles
+			const particleCount = 8 + Math.floor(Math.random() * 8);
+			const baseAngleStep = (Math.PI * 2) / particleCount;
+			
+			for (let i = 0; i < particleCount; i++) {
+				const delay = i * (50 + Math.random() * 50); // 50-100ms stagger
+				const duration = 800 + Math.random() * 400; // 0.8-1.2s
+				const sizeMultiplier = 0.3 + Math.random() * 1.2; // 30%-150%
+				const baseSize = 50;
+				const size = baseSize * sizeMultiplier;
+				const scaleIncrease = 1.2 + Math.random() * 0.2; // 20-40% growth
+				const rotation = (5 + Math.random() * 10) * (Math.random() > 0.5 ? 1 : -1); // 5-15 deg
+				const distance = 80 + Math.random() * 120;
+				
+				// Radial spread with slight curve variation
+				const angle = (baseAngleStep * i) + (Math.random() * 0.4 - 0.2);
+				const curveOffset = (Math.random() * 30 - 15); // Slight curve
+				
 				setTimeout(() => {
 					const fire = $('<img src="fire.webp" class="fire-particle">');
-					const angle = (Math.random() * 120 - 60) * (Math.PI / 180);
-					const dist = 60 + Math.random() * 120;
 					
 					fire.css({
 						position: 'fixed',
 						left: startX + 'px',
 						top: startY + 'px',
-						width: cfg.size + 'px',
-						height: cfg.size + 'px',
+						width: size + 'px',
+						height: size + 'px',
 						zIndex: 10000,
-						'--tx': (Math.sin(angle) * dist) + 'px',
-						'--ty': (-Math.cos(angle) * dist - 80) + 'px',
-						'--tr': (Math.random() * 90 - 45) + 'deg'
+						'--tx': (Math.cos(angle) * distance + curveOffset) + 'px',
+						'--ty': (Math.sin(angle) * distance - 40) + 'px',
+						'--tr': rotation + 'deg',
+						'--scale-end': scaleIncrease,
+						'--duration': duration + 'ms'
 					});
+					
 					overlay.append(fire);
-					setTimeout(() => fire.remove(), 1200);
-				}, cfg.delay * 100);
-			});
+					setTimeout(() => fire.remove(), duration + 100);
+				}, delay);
+			}
 		}
 
 		$(document).on('click', function(e) {
@@ -740,7 +788,7 @@ $userTodaySavesInitial = $userTodaySavesResult ? (int)pg_fetch_array($userTodayS
 
 	function getControlState() {
 		return {
-			mode: $('.mode-button.active').data('mode') || 'dates'
+			mode: $('#sort-mode-select').val() || 'dates'
 		};
 	}
 
@@ -991,51 +1039,50 @@ $userTodaySavesInitial = $userTodaySavesResult ? (int)pg_fetch_array($userTodayS
 
 <div class="container">
 	<div class="header-container">
-		<div class="header-top-tier" style="display: flex; gap: 20px; justify-content: flex-end;">
-			<div class="current-user">
-				<span class="current-user-role"><?php echo htmlspecialchars($currentUser['userlogin']); ?> - <?php echo htmlspecialchars($currentUserRoleLabel); ?></span>
-				<span class="header-stat current-user-role" style="margin-left: 10px; font-weight: 600;">Сегодня: <span id="header-today-count"><?php echo $userTodaySavesInitial; ?></span></span>
+		<div class="header-top-tier" style="display: flex; gap: 20px; align-items: center; justify-content: space-between;">
+			<div style="display: flex; gap: 10px; align-items: center; flex-wrap: wrap;">
+				<a href="/main.php" class="home-button">На главную</a>
+				<button type="button" id="filter-button" class="mode-button">Фильтр</button>
+				<div class="universal-search-wrapper" style="display: flex; gap: 5px; align-items: center;">
+					<input type="text" id="universal-search" placeholder="Общий поиск..." style="padding: 8px 12px; border: 1px solid var(--line); border-radius: 8px; width: 200px;">
+					<button type="button" id="find-universal-button" class="find-button" title="Искать везде" style=" background-image: url('/images/find-icon.svg'); background-color: #fff; background-size: 20px; background-position: center; background-repeat: no-repeat; padding: 0px; width: 34px; height: 32px; border: 1px solid var(--line); border-radius: 8px;"></button>
+				</div>
 			</div>
-			<div class="top-actions-right">
-				<div class="notification-wrapper">
-					<button type="button" id="notification-button" class="notification-button" title="Уведомления">
-						<span class="notification-icon">🔔</span>
-						<span id="notification-dot" class="notification-dot"></span>
-					</button>
-					<div id="notification-panel" class="notification-panel">
-						<div class="notification-header">
-							<span>Уведомления</span>
-							<button type="button" id="notifications-mark-read" class="notification-mark-read">Отметить прочитанными</button>
+
+			<div style="display: flex; gap: 20px; align-items: center;">
+				<div class="current-user">
+					<span class="current-user-role"><?php echo htmlspecialchars($currentUser['userlogin']); ?> - <?php echo htmlspecialchars($currentUserRoleLabel); ?></span>
+					<span class="header-stat current-user-role" style="margin-left: 10px; font-weight: 600;">Сегодня: <span id="header-today-count"><?php echo $userTodaySavesInitial; ?></span></span>
+				</div>
+				<div class="top-actions-right">
+					<div class="notification-wrapper">
+						<button type="button" id="notification-button" class="notification-button" title="Уведомления">
+							<span class="notification-icon">🔔</span>
+							<span id="notification-dot" class="notification-dot"></span>
+						</button>
+						<div id="notification-panel" class="notification-panel">
+							<div class="notification-header">
+								<span>Уведомления</span>
+								<button type="button" id="notifications-mark-read" class="notification-mark-read">Отметить прочитанными</button>
+							</div>
+							<div id="notification-list" class="notification-list"></div>
 						</div>
-						<div id="notification-list" class="notification-list"></div>
+					</div>
+					<?php if ($isAdmin) { ?>
+						<a href="/managment.php" class="home-button">Управление пользователями</a>
+					<?php } ?>
+					<div style="display: flex; flex-direction: column; gap: 10px; align-items: center;">
+						<button type="button" class="import-button" id="import-button">Импорт</button>
+						<form class="exit" method="POST" action="logout.php">
+							<input name="submit" type="submit" value="Выйти">
+						</form>
 					</div>
 				</div>
-				<?php if ($isAdmin) { ?>
-					<a href="/managment.php" class="home-button">Управление пользователями</a>
-				<?php } ?>
-				<button type="button" class="import-button" id="import-button">Импорт</button>
-				<form class="exit" method="POST" action="logout.php">
-					<input name="submit" type="submit" value="Выйти">
-				</form>
 			</div>
 		</div>
 	</div>
 	<div class="header-bottom-tier" style="position: sticky; top: 0; z-index: 19; background: var(--bg); display: flex; flex-direction: column; gap: 12px; border-radius: 12px;">
 		<div class="forms">
-				<div class="nav-row" style="display: flex; gap: 10px; align-items: center; justify-content: space-between;">
-					<div style="display: flex; gap: 10px; align-items: center;">
-						<a href="/main.php" class="home-button">На главную</a>
-						<div class="mode-switch">
-							<button type="button" class="mode-button" data-mode="dates">По датам</button>
-							<button type="button" class="mode-button" data-mode="history">История комментариев</button>
-							<button type="button" id="filter-button" class="mode-button"><?php echo $isAdmin ? 'Фильтры' : 'Фильтр'; ?></button>
-						</div>
-					</div>
-					<div class="universal-search-wrapper" style="display: flex; gap: 5px;">
-						<input type="text" id="universal-search" placeholder="Общий поиск..." style="padding: 8px 12px; border: 1px solid var(--line); border-radius: 8px; width: 250px;">
-						<button type="button" id="find-universal-button" class="find-button" title="Искать везде" style=" background-image: url('/images/find-icon.svg'); background-color: #fff; bac	kground-size: 20px; background-position: center; background-repeat: no-repeat; padding: 0px; width: 34px; height: 26px; margin: 5px 0px;"></button>
-					</div>
-				</div>
 			<form method="post" id="sendForm" action="">
 				<!-- Верхний ряд: Поля ввода -->
 				<div class="row first-row">
@@ -1068,6 +1115,10 @@ $userTodaySavesInitial = $userTodaySavesResult ? (int)pg_fetch_array($userTodayS
 								<span style="font-size: 14px; color: var(--text);">Дата следующего звонка</span>
 								<img src="/images/ui-icons_444444_256x240.png" style="width: 20px; height: 20px; object-fit: none; object-position: -96px -112px;" alt="calendar">
 							</div>
+							<div style="display: flex; align-items: center; gap: 8px; cursor: pointer;" id="status-button-trigger">
+								<span style="font-size: 14px; color: var(--text);">Статус</span>
+								<span style="font-size: 18px;">🏷️</span>
+							</div>
 							<div style="display: flex; align-items: center; gap: 8px; cursor: pointer;" id="no-reminders-trigger">
 								<span style="font-size: 14px; color: var(--text);">Не напоминать</span>
 								<img src="/images/ui-icons_444444_256x240.png" style="width: 20px; height: 20px; object-fit: none; object-position: -80px -160px;" alt="mute">
@@ -1082,39 +1133,55 @@ $userTodaySavesInitial = $userTodaySavesResult ? (int)pg_fetch_array($userTodayS
 		</div>
 	</div>
 	<div id="status-modal" class="modal-overlay" aria-hidden="true">
-		<div class="modal-content" style="max-width: 500px;">
+		<div class="modal-content status-modal-content" id="status-modal-inner">
 			<div class="modal-header">
 				<h2 class="modal-title">Выберите статус/тег</h2>
 				<button type="button" class="modal-close" id="status-modal-close">&times;</button>
 			</div>
-			<div class="status-list" style="display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 8px; margin: 15px 0; max-height: 400px; overflow-y: auto;">
-				<button type="button" class="status-item home-button" data-status="БАН!">БАН!</button>
-				<button type="button" class="status-item home-button" data-status="Продажа!">Продажа!</button>
-				<button type="button" class="status-item home-button" data-status="Встреча!">Встреча!</button>
-				<button type="button" class="status-item home-button" data-status="ТКС!">ТКС!</button>
-				<button type="button" class="status-item home-button" data-status="Отказ!">Отказ!</button>
-				<button type="button" class="status-item home-button" data-status="Перезвонить!">Перезвонить!</button>
-				<button type="button" class="status-item home-button" data-status="Отправлено КП!">Отправлено КП!</button>
-				<button type="button" class="status-item home-button" data-status="Оставлен телефон, перезвонят!">Оставлен телефон!</button>
-				<button type="button" class="status-item home-button" data-status="Нерабочий!">Нерабочий!</button>
-				<button type="button" class="status-item home-button" data-status="Недоступен!">Недоступен!</button>
-				<button type="button" class="status-item home-button" data-status="Ошибочный!">Ошибочный!</button>
-				<button type="button" class="status-item home-button" data-status="Не отвечают!">Не отвечают!</button>
-				<button type="button" class="status-item home-button" data-status="В отпуске!">В отпуске!</button>
-				<button type="button" class="status-item home-button" data-status="Нет на месте!">Нет на месте!</button>
-				<button type="button" class="status-item home-button" data-status="Нет денег!">Нет денег!</button>
-				<button type="button" class="status-item home-button" data-status="Нет времени!">Нет времени!</button>
-				<button type="button" class="status-item home-button" data-status="Нет ума!">Нет ума!</button>
-				<button type="button" class="status-item home-button" data-status="Всё есть!">Всё есть!</button>
-				<button type="button" class="status-item home-button" data-status="Уже звонили!">Уже звонили!</button>
-				<button type="button" class="status-item home-button" data-status="Уже работают!">Уже работают!</button>
-				<button type="button" class="status-item home-button" data-status="Работали ранее!">Работали ранее!</button>
-				<button type="button" class="status-item home-button" data-status="Только за белые методы!">Только белые методы!</button>
-				<button type="button" class="status-item home-button" data-status="Слишком малый бюджет!">Малый бюджет!</button>
-				<button type="button" class="status-item home-button" data-status="Секретарь!">Секретарь!</button>
+			<div class="status-tags-container">
+				<!-- Primary statuses (always visible) -->
+				<div class="status-tags-primary" id="status-tags-primary">
+					<button type="button" class="status-tag" data-status="БАН!">БАН!</button>
+					<button type="button" class="status-tag" data-status="Продажа!">Продажа!</button>
+					<button type="button" class="status-tag" data-status="Встреча!">Встреча!</button>
+					<button type="button" class="status-tag" data-status="ТКС!">ТКС!</button>
+					<button type="button" class="status-tag" data-status="Отказ!">Отказ!</button>
+					<button type="button" class="status-tag" data-status="Перезвонить!">Перезвонить!</button>
+					<button type="button" class="status-tag" data-status="Отправлено КП!">Отправлено КП!</button>
+					<button type="button" class="status-tag" data-status="Недоступен!">Недоступен!</button>
+					<button type="button" class="status-tag" data-status="В отпуске!">В отпуске!</button>
+					<button type="button" class="status-tag" data-status="Нет времени!">Нет времени!</button>
+				</div>
+				
+				<!-- Show more toggle -->
+				<button type="button" class="status-show-more" id="status-show-more">
+					<span>Показать больше</span>
+					<span class="status-show-more-icon">▼</span>
+				</button>
+				
+				<!-- Secondary statuses (hidden by default) -->
+				<div class="status-tags-secondary" id="status-tags-secondary" style="display: none;">
+					<button type="button" class="status-tag" data-status="Оставлен телефон, перезвонят!">Оставлен телефон!</button>
+					<button type="button" class="status-tag" data-status="Нерабочий!">Нерабочий!</button>
+					<button type="button" class="status-tag" data-status="Ошибочный!">Ошибочный!</button>
+					<button type="button" class="status-tag" data-status="Не отвечают!">Не отвечают!</button>
+					<button type="button" class="status-tag" data-status="Нет на месте!">Нет на месте!</button>
+					<button type="button" class="status-tag" data-status="Нет денег!">Нет денег!</button>
+					<button type="button" class="status-tag" data-status="Нет ума!">Нет ума!</button>
+					<button type="button" class="status-tag" data-status="Всё есть!">Всё есть!</button>
+					<button type="button" class="status-tag" data-status="Уже звонили!">Уже звонили!</button>
+					<button type="button" class="status-tag" data-status="Уже работают!">Уже работают!</button>
+					<button type="button" class="status-tag" data-status="Работали ранее!">Работали ранее!</button>
+					<button type="button" class="status-tag" data-status="Только за белые методы!">Только белые методы!</button>
+					<button type="button" class="status-tag" data-status="Слишком малый бюджет!">Малый бюджет!</button>
+					<button type="button" class="status-tag" data-status="Секретарь!">Секретарь!</button>
+				</div>
 			</div>
-			<div style="text-align: center; margin-bottom: 10px;">
+			<div style="text-align: center; margin-top: 15px;">
 				<button type="button" class="btn-primary" id="status-done" style="padding: 8px 30px; border-radius: 8px; border: none; background: var(--accent-strong); color: white; cursor: pointer;">Готово</button>
+			</div>
+		</div>
+	</div>
 			</div>
 		</div>
 	</div>
@@ -1127,6 +1194,14 @@ $userTodaySavesInitial = $userTodaySavesResult ? (int)pg_fetch_array($userTodayS
 			</div>
 			
 			<div style="margin: 20px 0;">
+				<div style="margin-bottom: 15px;">
+					<label style="display: block; margin-bottom: 8px; font-weight: 600;">Режим отображения:</label>
+					<select id="sort-mode-select" style="width: 100%; padding: 10px; border: 1px solid var(--line); border-radius: 8px; background: var(--surface);">
+						<option value="dates" <?php echo ($mode === 'dates' ? 'selected' : ''); ?>>По датам</option>
+						<option value="history" <?php echo ($mode === 'history' ? 'selected' : ''); ?>>История комментариев</option>
+					</select>
+				</div>
+				
 				<div style="margin-bottom: 15px;">
 					<label style="display: block; margin-bottom: 8px; font-weight: 600;">По статусу:</label>
 					<select id="filter-status-select" style="width: 100%; padding: 10px; border: 1px solid var(--line); border-radius: 8px; background: var(--surface);">
