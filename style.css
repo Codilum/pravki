@@ -1,0 +1,1133 @@
+/* =========================================
+   ОБЩИЕ СТИЛИ И СБРОС
+   ========================================= */
+:root {
+    color-scheme: light;
+    --bg: #f5f5f7;
+    --surface: #ffffff;
+    --text: #1d1d1f;
+    --muted: #6e6e73;
+    --line: #e5e5ea;
+    --accent: #2bbf6a;
+    --accent-strong: #1fa85a;
+    --accent-rgb: 43, 191, 106;
+    --success: #34c759;
+    --danger: #ff3b30;
+    --shadow: 0 8px 24px rgba(0, 0, 0, 0.08);
+}
+
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+}
+
+body {
+    margin: 0;
+    font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", "Segoe UI", "Helvetica Neue", Arial, sans-serif;
+    color: var(--text);
+    background-color: var(--bg);
+    line-height: 1.5;
+}
+
+h1 {
+    font-size: 24px;
+    font-weight: 600;
+    line-height: 1.3;
+    color: var(--text);
+    margin-bottom: 20px;
+}
+
+.container {
+    max-width: 1200px;
+    margin: 0 auto 48px;
+    padding: 0 24px;
+    display: flex;
+    flex-direction: column;
+    gap: 20px;
+}
+
+body {
+    padding-top: 20px;
+    /* Base padding */
+}
+
+/* =========================================
+   ФОРМЫ И ПОЛЯ ВВОДА
+   ========================================= */
+.forms {
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+    padding: 20px;
+    background: var(--surface);
+    border-radius: 16px;
+    box-shadow: var(--shadow);
+}
+
+.admin-page .forms {
+    box-shadow: none;
+}
+
+.header-container {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+    margin-bottom: 20px;
+}
+
+.header-top-tier {
+    display: flex;
+    gap: 20px;
+    justify-content: flex-end;
+    margin-bottom: 20px;
+}
+
+.header-bottom-tier {
+    position: sticky;
+    top: 0;
+    z-index: 1000;
+    background: var(--bg);
+    padding: 12px 0;
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+    border-radius: 12px;
+}
+
+.nav-row {
+    display: flex;
+    gap: 10px;
+}
+
+.current-user {
+    font-size: 13px;
+    color: var(--muted);
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    flex-wrap: wrap;
+}
+
+.header-bottom-tier .forms {
+    box-shadow: none;
+    padding: 0;
+}
+
+.current-user-role {
+    padding: 2px 8px;
+    border-radius: 999px;
+    border: 1px solid var(--line);
+    font-size: 12px;
+    color: var(--text);
+    background: #fff;
+}
+
+.top-actions-right {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+}
+
+.row {
+    display: flex;
+    flex-direction: row;
+    flex-wrap: wrap;
+    gap: 12px;
+}
+
+.input-column {
+    display: flex;
+    flex-direction: column;
+    flex: 1 1 220px;
+    min-width: 200px;
+}
+
+/* Стили полей ввода (под новую задачу с placeholder) */
+.input-column input[type="text"],
+.input-column input[type="tel"],
+textarea {
+    padding: 10px 12px;
+    border: 1px solid var(--line);
+    border-radius: 12px;
+    color: var(--text);
+    font-size: 14px;
+    width: 100%;
+    background: #fff;
+    transition: border-color 0.2s, box-shadow 0.2s;
+}
+
+.management-form {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+}
+
+.management-form input[type="text"],
+.management-form input[type="password"],
+.management-form input[type="tel"],
+.management-form select {
+    padding: 10px 12px;
+    border: 1px solid var(--line);
+    border-radius: 12px;
+    background: #fff;
+    font-size: 14px;
+    color: var(--text);
+}
+
+.management-form select {
+    appearance: none;
+}
+
+.input-column input[type="text"]:focus,
+.input-column input[type="tel"]:focus,
+textarea:focus {
+    outline: none;
+    border-color: rgba(var(--accent-rgb), 0.6);
+    box-shadow: 0 0 0 3px rgba(var(--accent-rgb), 0.15);
+}
+
+/* Убираем внешние подписи P, так как теперь текст внутри полей */
+.input-column p {
+    display: none;
+}
+
+/* Поле комментария */
+textarea {
+    resize: vertical;
+}
+
+/* =========================================
+   КНОПКИ (ЗАПИСАТЬ, ПОИСК, ВЫЙТИ)
+   ========================================= */
+input[type=submit],
+button {
+    padding: 9px 18px;
+    border: 1px solid transparent;
+    background-color: var(--accent);
+    border-radius: 12px;
+    font-weight: 600;
+    text-decoration: none;
+    color: #fff;
+    cursor: pointer;
+    transition: background-color 0.2s, box-shadow 0.2s, transform 0.2s;
+}
+
+input[type=submit]:hover,
+button:hover {
+    background-color: var(--accent-strong);
+    box-shadow: 0 6px 16px rgba(0, 0, 0, 0.15);
+    transform: translateY(-1px);
+}
+
+.save-button {
+    margin-top: 0;
+    /* Выравнивание с полями ввода */
+}
+
+/* Кнопки поиска (лупа) */
+.find-row {
+    display: flex;
+    align-items: center;
+}
+
+.find-row .find-button {
+    background-image: url('/images/find-icon.svg');
+    background-color: #fff;
+    background-size: 20px;
+    background-position: center;
+    background-repeat: no-repeat;
+    width: 34px;
+    height: 40px;
+    padding: 0;
+    margin-left: 6px;
+    border-radius: 12px;
+}
+
+.find-row .find-button:hover {
+    background-color: #f0f0f0;
+}
+
+/* Кнопка На главную */
+.home-button {
+    display: inline-block;
+    padding: 8px 14px;
+    background-color: var(--surface);
+    color: var(--text);
+    text-decoration: none;
+    border: 1px solid var(--line);
+    border-radius: 12px;
+    font-weight: 600;
+    cursor: pointer;
+    margin-left: 0;
+    font-size: 14px;
+    transition: border-color 0.2s, color 0.2s, box-shadow 0.2s;
+}
+
+.home-button:hover {
+    border-color: rgba(0, 122, 255, 0.4);
+    color: var(--accent);
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
+}
+
+.import-button {
+    background-color: var(--accent);
+}
+
+.import-button:hover {
+    background-color: var(--accent-strong);
+}
+
+/* Форма выхода */
+.exit {
+    margin: 0;
+}
+
+.exit input[type=submit] {
+    color: var(--text);
+    background: var(--surface);
+    border: 1px solid var(--line);
+    padding: 8px 14px;
+    font-weight: 600;
+}
+
+.exit input[type=submit]:hover {
+    background: #f2f2f7;
+    color: var(--text);
+}
+
+.login {
+    margin: 0 auto;
+    width: 180px;
+    text-align: center;
+}
+
+.login input[type=submit] {
+    margin: 10px;
+}
+
+.login-card {
+    margin: 40px auto 0;
+    max-width: 420px;
+    width: 100%;
+    padding: 28px;
+    border-radius: 20px;
+    background: var(--surface);
+    box-shadow: var(--shadow);
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+    text-align: left;
+}
+
+.login-header {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+}
+
+.login-title {
+    font-size: 22px;
+    font-weight: 600;
+}
+
+.login-subtitle {
+    font-size: 14px;
+    color: var(--muted);
+}
+
+.login-form {
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+}
+
+.login-label {
+    font-size: 13px;
+    color: var(--muted);
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+}
+
+.login-form input[type="text"],
+.login-form input[type="password"] {
+    padding: 12px 14px;
+    border-radius: 12px;
+    border: 1px solid var(--line);
+    font-size: 14px;
+}
+
+.login-submit {
+    width: 100%;
+}
+
+.login-error {
+    padding: 10px 12px;
+    border-radius: 12px;
+    background: rgba(255, 59, 48, 0.1);
+    color: var(--danger);
+    font-size: 14px;
+    border: 1px solid rgba(255, 59, 48, 0.2);
+}
+
+/* =========================================
+   ТАБЛИЦА В СТИЛЕ EXCEL (Обновлено)
+   ========================================= */
+#data,
+.data-block {
+    margin-top: 12px;
+    background: var(--surface);
+    border-radius: 16px;
+    box-shadow: var(--shadow);
+    padding: 12px;
+    overflow-x: auto;
+}
+
+.view-controls {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 10px;
+    padding: 16px 20px;
+    background: var(--surface);
+    border-radius: 16px;
+    box-shadow: var(--shadow);
+}
+
+.view-controls-right {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+}
+
+.mode-switch {
+    display: flex;
+    gap: 8px;
+}
+
+.mode-button {
+    background-color: var(--surface);
+    border: 1px solid var(--line);
+    color: var(--text);
+    padding: 8px 14px;
+    border-radius: 12px;
+    cursor: pointer;
+    font-weight: 600;
+}
+
+.mode-button.active {
+    background-color: var(--accent);
+    border-color: var(--accent);
+    color: #fff;
+}
+
+.sort-control {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+}
+
+.sort-control select {
+    padding: 8px 12px;
+    border-radius: 12px;
+    border: 1px solid var(--line);
+    background: #fff;
+}
+
+table {
+    width: 100%;
+    border-collapse: collapse;
+    /* Убирает двойные рамки (как в Excel) */
+    font-family: Arial, sans-serif;
+    font-size: 14px;
+    background-color: #fff;
+    border-spacing: 0;
+    min-width: 720px;
+}
+
+/* Границы для всех ячеек */
+table td,
+table th {
+    border: 1px solid var(--line);
+    padding: 6px 8px;
+    vertical-align: middle;
+}
+
+/* Шапка таблицы */
+thead tr {
+    background-color: #f2f2f7 !important;
+    font-weight: bold;
+    color: var(--text);
+    height: 40px;
+}
+
+thead td a {
+    text-decoration: none;
+    color: #333;
+    display: block;
+    font-weight: 600;
+}
+
+/* Зебра (чередование цветов строк) */
+tr:nth-child(even) {
+    background-color: #fafafa;
+}
+
+tr:nth-child(odd) {
+    background-color: #fff;
+}
+
+/* Подсветка строки при наведении */
+tbody tr:hover {
+    background-color: rgba(var(--accent-rgb), 0.08) !important;
+    cursor: pointer;
+}
+
+/* Ширина колонок */
+table .phone {
+    width: 160px;
+    text-align: center;
+    white-space: nowrap;
+}
+
+table .site {
+    width: 170px;
+}
+
+table .call {
+    width: 120px;
+    text-align: center;
+}
+
+table .date {
+    color: #4CAF50;
+}
+
+table .actions {
+    width: 54px;
+    text-align: center;
+}
+
+.comment-userid {
+    font-size: 12px;
+    color: var(--muted);
+    margin-bottom: 4px;
+}
+
+.summary-bar {
+    display: none;
+    gap: 16px;
+    padding: 10px 12px;
+    border: 1px solid var(--line);
+    border-radius: 12px;
+    background-color: #f8f8fb;
+    margin-bottom: 10px;
+    font-weight: 600;
+}
+
+.summary-item {
+    display: flex;
+    gap: 6px;
+    color: var(--muted);
+}
+
+.summary-value {
+    color: var(--text);
+}
+
+.row-actions {
+    position: relative;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+}
+
+.row-actions-toggle {
+    background: #fff;
+    border: 1px solid var(--line);
+    color: var(--text);
+    padding: 6px 8px;
+    border-radius: 10px;
+    font-size: 16px;
+}
+
+.row-actions-toggle:hover {
+    background: #f2f2f7;
+    box-shadow: none;
+    transform: none;
+}
+
+.row-actions-menu {
+    position: absolute;
+    top: 38px;
+    left: 0;
+    min-width: 200px;
+    background: #fff;
+    border: 1px solid var(--line);
+    border-radius: 12px;
+    box-shadow: var(--shadow);
+    padding: 10px;
+    display: none;
+    z-index: 10;
+}
+
+.row-actions-menu.active {
+    display: block;
+}
+
+.row-actions-title {
+    font-size: 12px;
+    color: var(--muted);
+    margin-bottom: 6px;
+}
+
+.row-actions-select {
+    width: 100%;
+    padding: 8px 10px;
+    border-radius: 10px;
+    border: 1px solid var(--line);
+    font-size: 13px;
+}
+
+.row-actions-buttons {
+    display: flex;
+    gap: 8px;
+    margin-top: 8px;
+}
+
+.row-actions-buttons button {
+    flex: 1;
+    padding: 6px;
+    font-size: 14px;
+}
+
+.row-actions-status {
+    margin-top: 6px;
+    font-size: 12px;
+    color: var(--muted);
+}
+
+.highlighted-row {
+    background-color: rgba(43, 191, 106, 0.15) !important;
+    border-color: rgba(43, 191, 106, 0.4);
+}
+
+.notification-wrapper {
+    position: relative;
+}
+
+.notification-button {
+    background: #fff;
+    border: 1px solid var(--line);
+    color: var(--text);
+    padding: 8px 10px;
+    border-radius: 12px;
+    position: relative;
+}
+
+.notification-button:hover {
+    background: #f2f2f7;
+    box-shadow: none;
+    transform: none;
+}
+
+.notification-icon {
+    font-size: 18px;
+}
+
+.notification-dot {
+    position: absolute;
+    top: 6px;
+    right: 6px;
+    width: 10px;
+    height: 10px;
+    border-radius: 50%;
+    background: var(--danger);
+    box-shadow: 0 0 0 rgba(255, 59, 48, 0.6);
+    opacity: 0;
+}
+
+.notification-dot.active {
+    opacity: 1;
+    animation: pulse 1.5s infinite;
+}
+
+@keyframes pulse {
+    0% {
+        transform: scale(1);
+        box-shadow: 0 0 0 0 rgba(255, 59, 48, 0.6);
+    }
+
+    70% {
+        transform: scale(1.2);
+        box-shadow: 0 0 0 8px rgba(255, 59, 48, 0);
+    }
+
+    100% {
+        transform: scale(1);
+        box-shadow: 0 0 0 0 rgba(255, 59, 48, 0);
+    }
+}
+
+.notification-panel {
+    position: absolute;
+    top: 46px;
+    right: 0;
+    width: 320px;
+    max-height: 360px;
+    overflow-y: auto;
+    background: #fff;
+    border: 1px solid var(--line);
+    border-radius: 14px;
+    box-shadow: var(--shadow);
+    padding: 12px;
+    display: none;
+    z-index: 20;
+}
+
+.notification-panel.active {
+    display: block;
+}
+
+.notification-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 10px;
+    font-weight: 600;
+}
+
+.notification-mark-read {
+    background: transparent;
+    border: none;
+    color: var(--accent);
+    font-size: 12px;
+    padding: 0;
+}
+
+.notification-list {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+}
+
+.notification-item {
+    border: 1px solid var(--line);
+    border-radius: 12px;
+    padding: 8px 10px;
+    background: #f9f9fb;
+    display: block;
+    color: inherit;
+    text-decoration: none;
+}
+
+.notification-item:hover {
+    border-color: var(--accent);
+}
+
+.notification-item.unread {
+    border-color: rgba(43, 191, 106, 0.5);
+    background: rgba(43, 191, 106, 0.1);
+}
+
+.notification-title {
+    font-weight: 600;
+    font-size: 13px;
+}
+
+.notification-meta {
+    font-size: 12px;
+    color: var(--muted);
+}
+
+.notification-empty {
+    font-size: 13px;
+    color: var(--muted);
+    text-align: center;
+}
+
+.comment-text {
+    white-space: pre-wrap;
+}
+
+.admin-panel {
+    background: #fff;
+    border: 1px solid var(--line);
+    border-radius: 14px;
+    padding: 16px;
+}
+
+.admin-panel h2 {
+    margin-bottom: 12px;
+    font-size: 18px;
+}
+
+.admin-table-actions button {
+    padding: 6px 12px;
+    font-size: 13px;
+    background: var(--surface);
+    color: var(--text);
+    border: 1px solid var(--line);
+}
+
+.admin-table-actions {
+    display: flex;
+    gap: 8px;
+    flex-wrap: wrap;
+}
+
+.admin-table-actions button:hover {
+    background: #f2f2f7;
+    box-shadow: none;
+    transform: none;
+}
+
+.admin-page .modal-content {
+    box-shadow: none;
+}
+
+.admin-page .management-form input:focus,
+.admin-page .management-form select:focus {
+    outline: none;
+    border-color: rgba(var(--accent-rgb), 0.6);
+    box-shadow: none;
+}
+
+.modal-danger {
+    background: var(--danger);
+    color: #fff;
+}
+
+.modal-danger:hover {
+    background: #b91c1c;
+}
+
+.modal-overlay {
+    position: fixed;
+    inset: 0;
+    background: rgba(29, 29, 31, 0.45);
+    display: none;
+    align-items: center;
+    justify-content: center;
+    z-index: 100;
+    padding: 16px;
+}
+
+.modal-overlay.active {
+    display: flex;
+}
+
+.modal-content {
+    background: #fff;
+    border-radius: 16px;
+    padding: 20px;
+    width: min(520px, 100%);
+    box-shadow: var(--shadow);
+}
+
+.modal-actions {
+    display: flex;
+    justify-content: flex-end;
+    gap: 10px;
+    margin-top: 16px;
+}
+
+.modal-actions .modal-secondary {
+    background: #fff;
+    color: var(--text);
+    border: 1px solid var(--line);
+}
+
+.modal-actions .modal-secondary:hover {
+    background: #f2f2f7;
+    box-shadow: none;
+    transform: none;
+}
+
+.modal-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 12px;
+}
+
+.modal-title {
+    font-size: 18px;
+    font-weight: 600;
+}
+
+.modal-close {
+    background: transparent;
+    border: none;
+    color: var(--muted);
+    font-size: 20px;
+    padding: 0;
+}
+
+.modal-close:hover {
+    color: var(--text);
+    box-shadow: none;
+    transform: none;
+}
+
+.dialog-message {
+    margin-bottom: 10px;
+    font-size: 14px;
+    color: var(--muted);
+}
+
+.import-examples {
+    margin-top: 10px;
+    font-size: 14px;
+}
+
+.import-examples ul {
+    padding-left: 18px;
+    margin-top: 6px;
+}
+
+.site-navigation {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 10px;
+    margin-bottom: 10px;
+    padding: 10px 12px;
+    border: 1px solid var(--line);
+    background-color: #f8f8fb;
+    border-radius: 12px;
+}
+
+.site-nav {
+    color: var(--accent);
+    text-decoration: none;
+    font-weight: 600;
+}
+
+.site-nav.disabled {
+    color: #bbb;
+    cursor: default;
+}
+
+.site-current {
+    font-weight: 600;
+    color: var(--text);
+}
+
+.empty-state {
+    text-align: center;
+    padding: 20px;
+    color: var(--muted);
+}
+
+.ui-datepicker {
+    z-index: 9999;
+    max-width: calc(100vw - 16px);
+    box-sizing: border-box;
+}
+
+/* Цвета статусов звонков */
+.todayCall {
+    color: var(--success);
+    font-weight: bold;
+}
+
+.pastCall {
+    color: var(--danger);
+}
+
+/* =========================================
+   ПАГИНАЦИЯ (Квадратные кнопки)
+   ========================================= */
+.pagination {
+    display: flex;
+    justify-content: center;
+    margin: 20px 0;
+    padding: 0;
+}
+
+.pagination ul {
+    list-style: none;
+    padding: 0;
+    margin: 0;
+    display: flex;
+    gap: 5px;
+    /* Расстояние между кнопками */
+}
+
+.pagination li {
+    display: block;
+}
+
+.pagination li a {
+    display: block;
+    min-width: 30px;
+    height: 30px;
+    line-height: 28px;
+    /* Вертикальное выравнивание */
+    padding: 0 5px;
+    text-align: center;
+    border: 1px solid var(--line);
+    background-color: #fff;
+    color: var(--text);
+    text-decoration: none;
+    border-radius: 8px;
+    transition: all 0.2s;
+    font-size: 14px;
+}
+
+.pagination li a:hover {
+    background-color: #f2f2f7;
+    border-color: #c7c7cc;
+}
+
+/* Активная страница */
+.pagination li.active a,
+.pagination li.current a {
+    background-color: var(--accent);
+    color: white;
+    border-color: var(--accent);
+    pointer-events: none;
+}
+
+/* Неактивные кнопки (например "..." или disabled) */
+.pagination li.disabled a,
+.pagination .inactive {
+    color: #ccc;
+    pointer-events: none;
+    background-color: #f9f9f9;
+    border-color: var(--line);
+}
+
+@media (max-width: 1024px) {
+    .container {
+        padding: 0 16px;
+    }
+
+    #data,
+    .data-block {
+        padding: 8px;
+    }
+}
+
+@media (max-width: 768px) {
+    .top-actions {
+        flex-direction: column;
+        align-items: flex-start;
+    }
+
+    .top-actions-right {
+        width: 100%;
+        justify-content: flex-start;
+        flex-wrap: wrap;
+    }
+
+    .row {
+        flex-direction: column;
+        gap: 8px;
+    }
+
+    .input-column {
+        min-width: 100%;
+    }
+
+    .forms {
+        gap: 12px;
+    }
+
+    .view-controls {
+        flex-direction: column;
+        align-items: flex-start;
+    }
+
+    .view-controls-right {
+        width: 100%;
+        justify-content: space-between;
+    }
+}
+
+@media (max-width: 520px) {
+
+    .home-button,
+    .exit input[type=submit],
+    .import-button,
+    button,
+    input[type=submit] {
+        width: 100%;
+        justify-content: center;
+        text-align: center;
+    }
+
+    .find-row {
+        flex-direction: column;
+        align-items: stretch;
+    }
+
+    .find-row .find-button {
+        width: 100%;
+        height: 40px;
+        margin-left: 0;
+        margin-top: 8px;
+    }
+}
+
+.first-row {
+    margin-bottom: 15px;
+}
+
+.ui-datepicker table {
+    min-width: unset !important;
+}
+
+#comment-actions {
+    display: none;
+    position: absolute;
+    right: 20px;
+    top: 10px;
+    flex-direction: column;
+    gap: 8px;
+    align-items: flex-end;
+    z-index: 10;
+}
+
+#comment-actions div {
+    transition: opacity 0.2s;
+}
+
+#comment-actions div:hover {
+    opacity: 0.7;
+}
+
+.fire-particle {
+    position: fixed;
+    pointer-events: none;
+    animation: firePop 1.2s cubic-bezier(0.1, 0.8, 0.3, 1) forwards;
+    z-index: 10000;
+}
+
+@keyframes firePop {
+    0% {
+        transform: translate(-50%, -50%) scale(0) rotate(0deg);
+        opacity: 0;
+    }
+
+    15% {
+        transform: translate(-50%, -50%) scale(1.4) rotate(15deg);
+        opacity: 1;
+    }
+
+    100% {
+        transform: translate(calc(-50% + var(--tx)), calc(-50% + var(--ty))) scale(0) rotate(var(--tr));
+        opacity: 0;
+    }
+}
+
+.status-list button {
+    justify-content: center;
+    text-align: center;
+    font-size: 14px;
+    padding: 12px;
+    width: 100%;
+}
