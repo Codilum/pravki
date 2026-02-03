@@ -86,7 +86,7 @@ body {
 
 .header-bottom-tier {
     position: sticky;
-    top: 0;
+    top: 12px;
     z-index: 1000;
     background: var(--bg);
     padding: 12px 0;
@@ -843,6 +843,10 @@ table .actions {
     box-shadow: var(--shadow);
 }
 
+.filter-modal-content {
+    width: min(760px, 100%);
+}
+
 .modal-actions {
     display: flex;
     justify-content: flex-end;
@@ -1119,24 +1123,50 @@ table .actions {
 .fire-particle {
     position: fixed;
     pointer-events: none;
-    animation: fireBurst var(--duration, 1s) cubic-bezier(0.25, 0.46, 0.45, 0.94) forwards;
+    animation: fireBurst var(--duration, 1s) cubic-bezier(0.16, 0.72, 0.26, 0.98) forwards;
+    z-index: 10000;
+    transform-origin: center center;
+    will-change: transform, opacity;
+}
+
+.fire-core {
+    position: fixed;
+    pointer-events: none;
+    animation: fireCorePulse 0.35s ease-out forwards;
     z-index: 10000;
     transform-origin: center center;
 }
 
 @keyframes fireBurst {
     0% {
-        transform: translate(-50%, -50%) scale(0.3) rotate(0deg);
-        opacity: 0;
+        transform: translate(-50%, -50%) scale(0.7) rotate(0deg);
+        opacity: 1;
     }
 
-    10% {
-        transform: translate(-50%, -50%) scale(1) rotate(calc(var(--tr, 0deg) * 0.2));
-        opacity: 1;
+    55% {
+        transform: translate(calc(-50% + var(--tx2, 0px)), calc(-50% + var(--ty2, 0px))) scale(1) rotate(calc(var(--tr, 0deg) * 0.6));
+        opacity: 0.9;
     }
 
     100% {
         transform: translate(calc(-50% + var(--tx, 0px)), calc(-50% + var(--ty, 0px))) scale(var(--scale-end, 1.3)) rotate(var(--tr, 0deg));
+        opacity: 0;
+    }
+}
+
+@keyframes fireCorePulse {
+    0% {
+        transform: translate(-50%, -50%) scale(0.9);
+        opacity: 1;
+    }
+
+    60% {
+        transform: translate(-50%, -50%) scale(1.15);
+        opacity: 1;
+    }
+
+    100% {
+        transform: translate(-50%, -50%) scale(1.05);
         opacity: 0;
     }
 }
@@ -1151,12 +1181,14 @@ table .actions {
 
 /* Status Tags Modal Styles - iOS/CRM Modern Design */
 .status-modal-content {
-    max-width: 520px;
-    transition: max-width 0.3s ease;
+    max-width: 760px;
+    width: min(760px, 100%);
+    transition: max-width 0.3s ease, width 0.3s ease;
 }
 
 .status-modal-content.expanded {
-    max-width: 900px;
+    max-width: 980px;
+    width: min(980px, 100%);
 }
 
 .status-tags-container {
@@ -1182,15 +1214,15 @@ table .actions {
     align-items: center;
     gap: 10px;
     padding: 12px 14px;
-    background: #1d1d1f;
-    color: #ffffff;
-    border: none;
+    background: #eaf4ff;
+    color: #1f4c7a;
+    border: 1px solid #c7def6;
     border-radius: 999px;
     font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", "Segoe UI", sans-serif;
     font-size: 14px;
     font-weight: 500;
     cursor: pointer;
-    transition: background 0.15s ease;
+    transition: background 0.15s ease, border-color 0.15s ease, color 0.15s ease;
     white-space: nowrap;
 }
 
@@ -1202,28 +1234,31 @@ table .actions {
     justify-content: center;
     width: 20px;
     height: 20px;
-    background: #3a3a3c;
+    background: #d6e8fb;
     border-radius: 50%;
     font-size: 14px;
     font-weight: 400;
-    color: #ffffff;
+    color: #1f4c7a;
     flex-shrink: 0;
 }
 
 .status-tag:hover {
-    background: #2c2c2e;
+    background: #deefff;
     box-shadow: none;
     transform: none;
+    border-color: #b3d1f3;
 }
 
 .status-tag.selected {
     background: #34c759;
     color: #ffffff;
+    border-color: #2fb251;
 }
 
 .status-tag.selected::after {
     content: '✓';
     background: #2aa64a;
+    color: #ffffff;
 }
 
 /* Show More Button - iOS Style */
@@ -1233,20 +1268,20 @@ table .actions {
     gap: 10px;
     margin-top: 15px;
     padding: 12px 18px;
-    background: #ffffff;
-    border: 1px solid #d1d1d6;
+    background: #f3f8ff;
+    border: 1px solid #c7def6;
     border-radius: 999px;
-    color: #3a3a3c;
+    color: #1f4c7a;
     font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", "Segoe UI", sans-serif;
     font-size: 14px;
     font-weight: 500;
     cursor: pointer;
-    transition: background 0.15s ease, border-color 0.15s ease;
+    transition: background 0.15s ease, border-color 0.15s ease, color 0.15s ease;
 }
 
 .status-show-more:hover {
-    background: #f5f5f7;
-    border-color: #c7c7cc;
+    background: #e8f2ff;
+    border-color: #b7d4f4;
     box-shadow: none;
     transform: none;
 }
@@ -1258,9 +1293,35 @@ table .actions {
     justify-content: center;
     width: 20px;
     height: 20px;
-    background: #e5e5ea;
+    background: #d6e8fb;
     border-radius: 50%;
     font-size: 10px;
-    color: #3a3a3c;
+    color: #1f4c7a;
     transition: transform 0.2s ease;
+}
+
+.comment-text {
+    position: relative;
+    padding-right: 170px;
+}
+
+.comment-nextcall {
+    position: absolute;
+    top: 0;
+    right: 0;
+    text-align: right;
+    font-size: 11px;
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+}
+
+.comment-nextcall-label {
+    text-transform: lowercase;
+    color: var(--muted);
+}
+
+.comment-nextcall-date {
+    font-weight: 600;
+    color: inherit;
 }

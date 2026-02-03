@@ -318,7 +318,7 @@ if ($sql && ($result = pg_query($conn, $sql))) {
         // Добавил htmlspecialchars для безопасности
         $commentDisplay = '';
         if ($callDate !== '') {
-            $commentDisplay .= '<div class="comment-nextcall ' . $callClass . '" style="font-size: 11px; color: #888; margin-bottom: 5px;">следующий звонок: ' . $callDate . '</div>';
+            $commentDisplay .= '<div class="comment-nextcall ' . $callClass . '"><span class="comment-nextcall-label">следующий звонок</span><span class="comment-nextcall-date">' . $callDate . '</span></div>';
         }
         if ($commentTimestamp) {
             $commentDisplay .= '<strong>' . htmlspecialchars($commentTimestamp) . '</strong><br>';
