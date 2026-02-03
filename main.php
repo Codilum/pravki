@@ -354,6 +354,7 @@ $mode = isset($_GET['mode']) ? $_GET['mode'] : 'dates';
 			$('#datepicker').val(callDate);
 			$('#edit_id').val('');
 			$('#btn').val('Записать');
+			$('#comment').trigger('input');
 			return false;
 		});
 		$('#import-button').on('click', function() {
@@ -543,18 +544,10 @@ $mode = isset($_GET['mode']) ? $_GET['mode'] : 'dates';
 			const secondary = $('#status-tags-secondary');
 			const modal = $('#status-modal-inner');
 			const btn = $(this);
-			
-			if (secondary.is(':visible')) {
-				secondary.slideUp(200);
-				modal.removeClass('expanded');
-				btn.find('span:first').text('Показать больше');
-				btn.find('.status-show-more-icon').text('▼');
-			} else {
-				secondary.slideDown(200);
-				modal.addClass('expanded');
-				btn.find('span:first').text('Показать меньше');
-				btn.find('.status-show-more-icon').text('▲');
-			}
+
+			secondary.slideDown(200);
+			modal.addClass('expanded');
+			btn.hide();
 		});
 
 		$('#status-done').on('click', function() {
@@ -631,10 +624,16 @@ $mode = isset($_GET['mode']) ? $_GET['mode'] : 'dates';
 			$('#comment-actions').hide();
 			statusPrefix = "";
 			
-			// Get coordinates for fixed positioning
-			let rect = $trigger[0].getBoundingClientRect();
-			let startX = rect.left + rect.width / 2;
-			let startY = rect.top + rect.height / 2;
+			const anchor = document.getElementById('result_form');
+			let rect = anchor ? anchor.getBoundingClientRect() : null;
+			let startX = rect ? rect.left + rect.width / 2 : null;
+			let startY = rect ? rect.top + rect.height / 2 : null;
+
+			if (!rect || (rect.width === 0 && rect.height === 0)) {
+				rect = $trigger[0].getBoundingClientRect();
+				startX = rect.left + rect.width / 2;
+				startY = rect.top + rect.height / 2;
+			}
 			
 			showFireAnimation(startX, startY);
 			
@@ -646,6 +645,19 @@ $mode = isset($_GET['mode']) ? $_GET['mode'] : 'dates';
 
 		function showFireAnimation(startX, startY) {
 			const overlay = $('#fire-overlay');
+			const baseSize = 50;
+
+			const core = $('<img src="fire.webp" class="fire-core">');
+			core.css({
+				position: 'fixed',
+				left: startX + 'px',
+				top: startY + 'px',
+				width: baseSize + 'px',
+				height: baseSize + 'px',
+				zIndex: 10000
+			});
+			overlay.append(core);
+			setTimeout(() => core.remove(), 500);
 			
 			// Generate 8-15 particles
 			const particleCount = 8 + Math.floor(Math.random() * 8);
@@ -655,7 +667,6 @@ $mode = isset($_GET['mode']) ? $_GET['mode'] : 'dates';
 				const delay = i * (50 + Math.random() * 50); // 50-100ms stagger
 				const duration = 800 + Math.random() * 400; // 0.8-1.2s
 				const sizeMultiplier = 0.3 + Math.random() * 1.2; // 30%-150%
-				const baseSize = 50;
 				const size = baseSize * sizeMultiplier;
 				const scaleIncrease = 1.2 + Math.random() * 0.2; // 20-40% growth
 				const rotation = (5 + Math.random() * 10) * (Math.random() > 0.5 ? 1 : -1); // 5-15 deg
@@ -664,6 +675,8 @@ $mode = isset($_GET['mode']) ? $_GET['mode'] : 'dates';
 				// Radial spread with slight curve variation
 				const angle = (baseAngleStep * i) + (Math.random() * 0.4 - 0.2);
 				const curveOffset = (Math.random() * 30 - 15); // Slight curve
+				const midDistance = distance * (0.55 + Math.random() * 0.15);
+				const curveOffsetY = (Math.random() * 20 - 10);
 				
 				setTimeout(() => {
 					const fire = $('<img src="fire.webp" class="fire-particle">');
@@ -675,8 +688,10 @@ $mode = isset($_GET['mode']) ? $_GET['mode'] : 'dates';
 						width: size + 'px',
 						height: size + 'px',
 						zIndex: 10000,
+						'--tx2': (Math.cos(angle) * midDistance + curveOffset) + 'px',
+						'--ty2': (Math.sin(angle) * midDistance + curveOffsetY) + 'px',
 						'--tx': (Math.cos(angle) * distance + curveOffset) + 'px',
-						'--ty': (Math.sin(angle) * distance - 40) + 'px',
+						'--ty': (Math.sin(angle) * distance + curveOffsetY) + 'px',
 						'--tr': rotation + 'deg',
 						'--scale-end': scaleIncrease,
 						'--duration': duration + 'ms'
@@ -1081,7 +1096,7 @@ $mode = isset($_GET['mode']) ? $_GET['mode'] : 'dates';
 			</div>
 		</div>
 	</div>
-	<div class="header-bottom-tier" style="position: sticky; top: 0; z-index: 19; background: var(--bg); display: flex; flex-direction: column; gap: 12px; border-radius: 12px;">
+	<div class="header-bottom-tier" style="position: sticky; top: 12px; z-index: 50; background: var(--bg); display: flex; flex-direction: column; gap: 12px; border-radius: 12px;">
 		<div class="forms">
 			<form method="post" id="sendForm" action="">
 				<!-- Верхний ряд: Поля ввода -->
@@ -1187,7 +1202,7 @@ $mode = isset($_GET['mode']) ? $_GET['mode'] : 'dates';
 	</div>
 	<div id="fire-overlay" style="position: fixed; top: 0; left: 0; width: 100%; height: 100%; pointer-events: none; z-index: 9999; overflow: hidden;"></div>
 	<div id="filter-modal" class="modal-overlay" aria-hidden="true">
-		<div class="modal-content">
+		<div class="modal-content filter-modal-content">
 			<div class="modal-header">
 				<h2 class="modal-title"><?php echo $isAdmin ? 'Фильтры' : 'Фильтр'; ?></h2>
 				<button type="button" class="modal-close" data-filter-modal-close>&times;</button>
